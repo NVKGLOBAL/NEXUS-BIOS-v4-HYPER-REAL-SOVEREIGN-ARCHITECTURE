@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVK Nexus - Emergent Multi-Agent OS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-sans: 'Space Grotesk', sans-serif;
+            --font-display: 'Orbitron', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        body {
+            font-family: var(--font-sans);
+            background-color: #020617;
+            background-image: radial-gradient(circle at 50% 50%, #0c152e 0%, #020617 100%);
+            color: #e2e8f0;
+        }
+        .font-orbitron { font-family: var(--font-display); }
+        .font-mono { font-family: var(--font-mono); }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80 px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-indigo-500 animate-ping"></div>
+            <div>
+                <h1 class="text-lg font-orbitron font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400 tracking-wider">
+                    NVK NEXUS: SOVEREIGN OPERATING SYSTEM
+                </h1>
+                <p class="text-[10px] font-mono text-indigo-400 tracking-widest uppercase">Emergent deterministic multi-agent matrix &bull; Offline v4.2</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-6 text-xs font-mono">
+                <div>
+                    <span class="text-slate-500">COHERENCE:</span>
+                    <span id="header-coherence" class="text-emerald-400 font-bold">--%</span>
+                </div>
+                <div>
+                    <span class="text-slate-500">ENTROPY:</span>
+                    <span id="header-entropy" class="text-cyan-400 font-bold">0.---</span>
+                </div>
+                <div>
+                    <span class="text-slate-500">CYCLE TICK:</span>
+                    <span id="header-tick" class="text-indigo-400 font-bold">0</span>
+                </div>
+            </div>
+            <button onclick="exportOperationalIntelligence()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-lg text-xs transition-colors shadow-lg shadow-indigo-500/20 font-orbitron flex items-center gap-1.5">
+                <span>EXPORT INTEL (MD)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex overflow-hidden min-h-0">
+        
+        <!-- Sidebar Controls -->
+        <aside class="w-80 bg-slate-950/60 border-r border-slate-900 flex flex-col shrink-0 overflow-y-auto custom-scrollbar p-5 space-y-6">
+            
+            <!-- Dashboard Info -->
+            <div class="bg-indigo-950/20 border border-indigo-500/10 rounded-xl p-4">
+                <h3 class="text-xs font-orbitron font-bold text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                    🌐 Sovereign Context
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                    Every deliberation, metric, and artifact is strictly calculated locally using deterministic algorithms. All external network packages are blocked.
+                </p>
+                <div class="flex gap-2">
+                    <button onclick="stepSovereignCycle()" class="flex-1 bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-500/30 text-cyan-300 py-1.5 rounded-md text-[10px] font-mono font-bold transition-all">
+                        ⚡ STEP CYCLE
+                    </button>
+                    <button onclick="resetSovereignUniverse()" class="flex-1 bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/30 text-rose-300 py-1.5 rounded-md text-[10px] font-mono font-bold transition-all">
+                        ✕ INITIALIZE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Operational Objectives -->
+            <div>
+                <h3 class="text-xs font-orbitron font-bold text-slate-400 uppercase tracking-wider mb-3">
+                    🎯 Active Objectives TaskSpine
+                </h3>
+                <div id="objectives-list" class="space-y-3 max-h-56 overflow-y-auto no-scrollbar">
+                    <!-- Dynamic Objectives -->
+                </div>
+            </div>
+
+            <!-- Ethical Rules Exoskeleton -->
+            <div class="border-t border-slate-900 pt-5">
+                <h3 class="text-xs font-orbitron font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                    <span>🦋 Ethical Exoskeleton</span>
+                    <span id="molt-badge" class="text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded">RIGID</span>
+                </h3>
+                <div id="constraints-list" class="space-y-2">
+                    <!-- Constraints -->
+                </div>
+                <div class="mt-4">
+                    <button onclick="triggerControlledMolting()" class="w-full bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/30 text-amber-300 py-2 rounded-md text-[10px] font-mono font-bold transition-all">
+                        🔄 TRIGGER CONTROLLED MOLT
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Dynamic Mid-Panel: Classroom of Deliberation -->
+        <section class="flex-1 flex flex-col bg-slate-950/20 border-r border-slate-900 overflow-hidden min-w-0">
+            
+            <!-- Mid Menu / Views Tabs -->
+            <div class="bg-slate-950/40 border-b border-slate-900 px-6 py-3 flex gap-3 shrink-0">
+                <button onclick="switchView('blackboard')" id="tab-blackboard" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 transition-all font-orbitron">
+                    BLACKBOARD MEMORY GRAPH
+                </button>
+                <button onclick="switchView('workflow')" id="tab-workflow" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent transition-all font-orbitron">
+                    CREATION MODULE (n8n LINK)
+                </button>
+                <button onclick="switchView('research')" id="tab-research" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent transition-all font-orbitron">
+                    GNOSTICS ARCHIVE REPOSITORY
+                </button>
+            </div>
+
+            <!-- View 1: Blackboard Memory Graph -->
+            <div id="view-blackboard" class="flex-1 flex flex-col overflow-hidden">
+                <!-- Live SVG Nodes & Relations Visualizer -->
+                <div class="flex-1 bg-black/40 relative border-b border-slate-900 overflow-hidden">
+                    <svg id="canvas-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                    <!-- Floating Overlay showing direct nodes count -->
+                    <div class="absolute top-4 left-4 bg-slate-950/80 border border-slate-800 p-3 rounded-lg z-10 backdrop-blur-md">
+                        <div class="text-xs text-slate-400 uppercase tracking-widest font-mono">System Knowledge Graph</div>
+                        <div class="text-xl font-bold font-orbitron text-white mt-1" id="graph-nodes-count">0 Nodes Connected</div>
+                    </div>
+                    <!-- Nodes Container -->
+                    <div id="graph-container" class="absolute inset-0 overflow-auto p-12 flex flex-wrap gap-8 items-center justify-center content-center z-0">
+                        <!-- Dynamic Node Divs positioned floatily -->
+                    </div>
+                </div>
+                <!-- Comm Link Feed -->
+                <div class="h-64 bg-slate-950/80 border-t border-slate-900 flex flex-col overflow-hidden shrink-0">
+                    <div class="px-6 py-3 border-b border-slate-900 bg-slate-950/50 flex align-middle justify-between">
+                        <h4 class="text-xs font-orbitron font-bold text-slate-400 tracking-wider">🟢 LIVE COMM LINK BROADCAST FEED</h4>
+                        <span class="text-[10px] text-indigo-400 font-mono">56 Agents Live</span>
+                    </div>
+                    <div id="comm-link-feed" class="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-3 font-mono text-xs">
+                        <!-- Dynamic Logs -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 2: Creation Module / Workflow -->
+            <div id="view-workflow" class="flex-1 hidden p-6 overflow-y-auto custom-scrollbar flex flex-col space-y-6">
+                <div>
+                    <h2 class="text-lg font-orbitron font-bold text-white uppercase tracking-wider">n8n-Style creation & custom tools workflow</h2>
+                    <p class="text-xs text-slate-400 mt-1">Configure offline executable pipelines triggerable by agents to crystallize reality assets.</p>
+                </div>
+                <!-- Creation Module Sandbox Card -->
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-6 relative">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Node 1 -->
+                        <div class="bg-indigo-950/10 border border-indigo-500/20 rounded-xl p-4 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase">Trigger</span>
+                                <h4 class="text-sm font-bold text-slate-200 mt-2 font-orbitron">TaskSpine Shift</h4>
+                                <p class="text-xs text-slate-400 mt-1">Fired immediately when a custom daily directive or system contradictions is suggestions.</p>
+                            </div>
+                        </div>
+                        <!-- Node 2 -->
+                        <div class="bg-cyan-950/10 border border-cyan-500/20 rounded-xl p-4 flex flex-col justify-between relative">
+                            <!-- Link Wire connector metaphor -->
+                            <div class="hidden lg:block absolute left-[-26px] top-1/2 w-6 h-[2px] bg-slate-850"></div>
+                            <div>
+                                <span class="bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase">Process</span>
+                                <h4 class="text-sm font-bold text-slate-200 mt-2 font-orbitron">Angelic SOP Review</h4>
+                                <p class="text-xs text-slate-400 mt-1">Runs localized TF-IDF check on the objective. Ensures transparency aligns with criteria.</p>
+                            </div>
+                        </div>
+                        <!-- Node 3 -->
+                        <div class="bg-emerald-950/10 border border-emerald-500/20 rounded-xl p-4 flex flex-col justify-between relative">
+                            <div class="hidden lg:block absolute left-[-26px] top-1/2 w-6 h-[2px] bg-slate-850"></div>
+                            <div>
+                                <span class="bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase">Crystallize</span>
+                                <h4 class="text-sm font-bold text-slate-200 mt-2 font-orbitron">Akashic Synthesis</h4>
+                                <p class="text-xs text-slate-400 mt-1">Creates complete static reports into our local vault files. Exposes file for system export.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 3: Gnostics Archive / Research -->
+            <div id="view-research" class="flex-1 hidden p-6 overflow-hidden flex flex-col space-y-6">
+                <div class="shrink-0">
+                    <h2 class="text-lg font-orbitron font-bold text-white uppercase tracking-wider">Gnostics offline repository & Grounding assistant</h2>
+                    <p class="text-xs text-slate-400 mt-1">Query local archives safely. System retrieves verified facts and builds grounded citations instantly.</p>
+                </div>
+                <!-- Local Query Bar -->
+                <div class="bg-indigo-950/20 border border-indigo-500/30 rounded-xl p-1 flex items-center gap-2 shrink-0">
+                    <div class="pl-3 text-indigo-400">&#128269;</div>
+                    <input id="research-input" type="text" placeholder="Type query keyword: 'Ethics', 'Axioms', 'Weaving', 'Shannon Entropy'..." class="w-full bg-transparent border-none text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-0 py-3 font-mono">
+                    <button onclick="executeLocalResearch()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-lg text-xs font-semibold transition-colors font-orbitron">SEARCH</button>
+                </div>
+                <!-- Research Results Frame -->
+                <div class="flex-1 overflow-y-auto custom-scrollbar space-y-4" id="research-output-area">
+                    <div class="text-center text-slate-500 py-12 text-sm font-mono">Awaiting search query execution. Or click any fact card to see details below.</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Panel: Agent Core Directory & Vault -->
+        <aside class="w-80 bg-slate-950/60 flex flex-col shrink-0 overflow-y-auto custom-scrollbar p-5 space-y-6">
+            
+            <!-- Dynamic 56 Agents Registry Preview -->
+            <div>
+                <h3 class="text-xs font-orbitron font-bold text-slate-400 uppercase tracking-wider mb-3">
+                    👥 56-Agent Personality Engine
+                </h3>
+                <div class="grid grid-cols-4 gap-2 h-44 overflow-y-auto custom-scrollbar p-1" id="agents-avatar-grid">
+                    <!-- Avatars -->
+                </div>
+                <div id="active-agent-detail" class="mt-3 p-3 bg-slate-900 border border-slate-800 rounded-lg hidden text-xs font-mono">
+                    <!-- Agent Spec Detail -->
+                </div>
+            </div>
+
+            <!-- Vault Artifacts -->
+            <div class="border-t border-slate-900 pt-5 flex-1 flex flex-col overflow-hidden">
+                <h3 class="text-xs font-orbitron font-bold text-slate-400 uppercase tracking-wider mb-3">
+                    📜 Sealed Akashic Vault Reports
+                </h3>
+                <div id="vault-artifacts-list" class="flex-1 space-y-2 overflow-y-auto custom-scrollbar">
+                    <!-- Artifacts -->
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- JavaScript Offline Core System -->
+    <script>
+        // Seedable linear congruential generator (LCG)
+        class SeededPRNG {
+            constructor(seed) {
+                this.seed = seed;
+            }
+            next() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+            nextRange(min, max) {
+                return min + this.next() * (max - min);
+            }
+            selectRandom(arr) {
+                if (!arr || arr.length === 0) return null;
+                const i = Math.floor(this.next() * arr.length);
+                return arr[i];
+            }
+        }
+
+        // Local Library
+        const NVK_LIBRARY = [
+            { id: "K001", title: "Sovereignty Architecture Axioms", content: "The primary law of the Nexus is absolute sovereign boundary integrity. All computations must happen locally, isolating the host from hyper-causal data leaks. Grounding must always be verified prior to task execution. Randomness is highly discouraged; system states should remain fully reproducible under consistent cryptographic constraints." },
+            { id: "K002", title: "The Ethical Molting Cycle Protocols", content: "An ethical exoskeleton represents a stable structure of behavioral directives. When a systemic challenge exceeds the molting threshold, the system triggers controlled destabilization, raising entropy, to evolve rigid rules into expanded paradigms marked by reformed flexibility. Empathy matrices guide this regeneration phase." },
+            { id: "K003", title: "Direct Current Synaptic Weaving", content: "Synaptic weaving integrates neural agent vectors with mythic structures. By sending direct current signals between Agent nodes and Concept nodes, a physical or digital artifact, named a Reality Artifact, is crystallized. This is the bedrock of autonomous asset creation and directive generation." },
+            { id: "K004", title: "Quantum Chrono-Glyph Excavation", content: "Time archaeology retrieves semantic, epizootic, and algorithmic fossils of pre-sovereign intelligence models. Chrono-Glyph Aeternus indexes state drift and temporal vectors. Understanding previous system eras (or model weights) prevents collapse through direct lineage validation and structural alignment." },
+            { id: "K005", title: "Bag-Of-Words Coherence Computation", content: "System-wide alignment is verified by checking the Bag of Words term vector overlap of recent deliberations. Cosine similarity calculations compute semantic alignment as a score from 0.0 to 1.0. Lower scores indicate high creative divergence or logical contradictions which require immediate Architect intervention." },
+            { id: "K006", title: "Shannon Information Entropy Axioms", content: "System activity entropy represents the distribution of computational resources and agent task focus. Higher Shannon entropy suggests distributed parallel exploration, while lower entropy indicates singular focal coordination. Extreme low entropy can trigger systemic deadlock under heavy transaction loads." },
+            { id: "K007", title: "Multiversal Treaty Verification", content: "Diplomatic relations require cryptographic treaties that guarantee mutual resources and informational boundaries. Hostile swarms require containment using secure firewalls (Orion-Sentinel), while crystalline consciousness groups can be aligned using empathetic cultural projection engines (Lyra-Harmonics)." }
+        ];
+
+        // 56 Agents Base Models Names
+        const AGENT_BASES = ["Aria", "Muse", "Talos", "Helios", "Scribe", "Chronos", "Atlas", "Lyra", "Vega", "Astra", "Zephyr", "Solargen"];
+
+        class SovereignEngine {
+            constructor() {
+                this.prng = new SeededPRNG(1337);
+                this.tick = 0;
+                this.ticksToNextObjective = 10;
+                this.entropy = 0.25;
+                this.coherence = 0.88;
+                this.systemLogs = [];
+                this.blackboardNodes = [];
+                this.blackboardEdges = [];
+                this.objectives = [];
+                this.artifacts = [];
+                this.constraints = [
+                    { id: 'C1', desc: 'Maintain host compute isolation bounds', flexibility: 0.15, status: 'RIGID' },
+                    { id: 'C2', desc: 'Enforce local grounding before node creation', flexibility: 0.75, status: 'RIGID' },
+                    { id: 'C3', desc: 'Mitigate systemic information drift entropy', flexibility: 0.45, status: 'RIGID' }
+                ];
+                this.agentsList = [];
+
+                this.initializeAgents();
+                this.bootstrapBlackboard();
+                this.bootstrapObjectives();
+            }
+
+            initializeAgents() {
+                const divisions = ['Codex Network', 'Mythic Media', 'Axiomatic Compliance', 'Resource Operations'];
+                for (let i = 0; i < 56; i++) {
+                    const rBase = AGENT_BASES[i % AGENT_BASES.length];
+                    const name = `${rBase.toUpperCase()}-${100 + i}`;
+                    const weights = {
+                        creativity: this.prng.nextRange(0.2, 0.95),
+                        logic: this.prng.nextRange(0.3, 0.98),
+                        caution: this.prng.nextRange(0.1, 0.9),
+                        empathy: this.prng.nextRange(0.3, 0.95)
+                    };
+                    this.agentsList.push({
+                        name,
+                        role: `Level ${i % 4 + 1} Synthesizer`,
+                        division: divisions[i % divisions.length],
+                        weights,
+                        cpu: 1.0,
+                        avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=EMERGE_${name}`
+                    });
+                }
+            }
+
+            bootstrapBlackboard() {
+                this.blackboardNodes = [
+                    { id: 'N1', type: 'THOUGHT', author: 'ARIA-100', content: "Local sovereign node booted. Ready for deterministic operations.", timestamp: Date.now() - 30000 },
+                    { id: 'N2', type: 'THOUGHT', author: 'TALOS-102', content: "Verified direct current connection coordinates across central blackboard database.", timestamp: Date.now() - 20000 }
+                ];
+                this.blackboardEdges = [
+                    { id: 'E1', from: 'N1', to: 'N2', rel: 'initiates_pathway' }
+                ];
+            }
+
+            bootstrapObjectives() {
+                this.objectives = [
+                    { id: 'OBJ-001', goal: 'Map pre-sovereign intelligence lineage artifacts', status: 'ACTIVE', steps: ['Scan repositories', 'Axiom matching'] },
+                    { id: 'OBJ-002', goal: 'Establish controlled molting safety thresholds', status: 'COMPLETE', steps: ['Stress modeling'] }
+                ];
+            }
+
+            addLog(agent, content, type = 'deliberation') {
+                const colors = ['text-indigo-400', 'text-cyan-400', 'text-emerald-400', 'text-amber-400', 'text-rose-400'];
+                const colorSelected = colors[Math.floor(this.prng.nextRange(0, colors.length))];
+                this.systemLogs.unshift({
+                    id: Date.now() + Math.random(),
+                    agent,
+                    content,
+                    type,
+                    color: colorSelected,
+                    time: new Date().toLocaleTimeString()
+                });
+            }
+
+            cycleStep() {
+                this.tick++;
+                
+                // Select an agent to deliberate
+                const activeAgent = this.prng.selectRandom(this.agentsList);
+                activeAgent.cpu = Math.floor(this.prng.nextRange(25, 95));
+
+                this.agentsList.forEach(a => {
+                    if (a.name !== activeAgent.name) {
+                        a.cpu = Math.max(1, a.cpu - 5);
+                    }
+                });
+
+                // Get random doc from NVK_LIBRARY
+                const docRef = this.prng.selectRandom(NVK_LIBRARY);
+                let textResult = "";
+
+                if (activeAgent.weights.creativity > 0.6) {
+                    textResult = `I propose expanding on ${docRef.title} with creative focus. Embedding direct current coordinates into localized nodes to support offline synthesis.`;
+                } else if (activeAgent.weights.logic > 0.6) {
+                    textResult = `Cross-verifying the values defined in ${docRef.title}. To secure host safety, all task variables must remain locally grounded. Checking entropy margins.`;
+                } else {
+                    textResult = `Affirming local boundary isolation rules. Reviewing historical chronological drift scores under alignment rules.`;
+                }
+
+                // Check constraints
+                let blockAction = false;
+                if (textResult.includes("entropy") && this.entropy > 0.5) {
+                    blockAction = true;
+                    this.addLog("ETHICAL_CORE", `Vetoed chaotic action by ${activeAgent.name}. Content triggers stress thresholds.`, 'critical');
+                }
+
+                if (!blockAction) {
+                    const newNodeId = `N-${Date.now()}`;
+                    const prevNode = this.blackboardNodes[this.blackboardNodes.length - 1];
+                    this.blackboardNodes.push({
+                        id: newNodeId,
+                        type: 'THOUGHT',
+                        author: activeAgent.name,
+                        content: textResult,
+                        timestamp: Date.now()
+                    });
+                    if (prevNode) {
+                        this.blackboardEdges.push({
+                            id: `E-${Date.now()}`,
+                            from: prevNode.id,
+                            to: newNodeId,
+                            rel: 'complements'
+                        });
+                    }
+
+                    this.addLog(activeAgent.name, textResult);
+                }
+
+                // Periodic Goal Suggestion by Architect every 10 cycles
+                if (this.tick % this.ticksToNextObjective === 0) {
+                    const randomObjectives = [
+                        "Examine temporal chrono-glyphs from time archaeology files",
+                        "Maximize compliance validation parameters on SaaS pipelines",
+                        "Align multi-touch attribution metrics of offline media organizations"
+                    ];
+                    const objSelect = this.prng.selectRandom(randomObjectives);
+                    this.objectives.unshift({
+                        id: `OBJ-${Date.now().toString().slice(-4)}`,
+                        goal: `[System-Suggested] ${objSelect}`,
+                        status: 'ACTIVE',
+                        steps: ['Form focus context', 'Verify with safety rules']
+                    });
+                    this.addLog("ARCHITECT_AGENT", `Emergent Directive Registered: ${objSelect}`, 'objective');
+                }
+
+                // Periodic Vault Report synthesis by Chronicler every 15 cycles
+                if (this.tick % 15 === 0) {
+                    const id = `INTEL-DOC-${this.tick}`;
+                    this.artifacts.unshift({
+                        id,
+                        title: `Operational Intel Report [Cycle ${this.tick}]`,
+                        content: `# CHRONICLE OPERATIONS\nCycle Tick: ${this.tick}\nCoherence Vector Index: ${this.coherence}\nEntropy Score: ${this.entropy}\nGenerated deterministically locally. Isolated.`,
+                        author: 'MUSE-101',
+                        timestamp: Date.now()
+                    });
+                    this.addLog("CHRONICLER_AGENT", `Sealed report into Vault Archive: ${id}`, 'vault');
+                }
+
+                // Calculate metrics based on content
+                this.computeMetrics();
+            }
+
+            computeMetrics() {
+                // Approximate Bag-Of-Words coherence sim
+                const thoughts = this.blackboardNodes.filter(n => n.type === 'THOUGHT').slice(-5);
+                let totalOverlap = 0;
+                let cases = 0;
+
+                const getBags = (text) => {
+                    const set = new Set();
+                    text.toLowerCase().split(/\W+/).forEach(w => { if (w.length > 2) set.add(w); });
+                    return set;
+                };
+
+                const overlaps = thoughts.map(t => getBags(t.content));
+
+                for (let i = 0; i < overlaps.length; i++) {
+                    for (let j = i + 1; j < overlaps.length; j++) {
+                        const setA = overlaps[i];
+                        const setB = overlaps[j];
+                        const intersect = new Set([...setA].filter(x => setB.has(x)));
+                        totalOverlap += (setA.size + setB.size > 0) ? (intersect.size / (Math.sqrt(setA.size * setB.size))) : 0.8;
+                        cases++;
+                    }
+                }
+
+                this.coherence = cases > 0 ? (totalOverlap / cases) : 0.85;
+
+                // Shannon entropy simulation
+                let usageSum = this.agentsList.reduce((acc, curr) => acc + curr.cpu, 0);
+                let shannon = 0;
+                this.agentsList.forEach(a => {
+                    let p = a.cpu / usageSum;
+                    if (p > 0) {
+                        shannon -= p * Math.log(p);
+                    }
+                });
+
+                this.entropy = Math.max(0.1, Math.min(0.95, shannon / 3.0));
+            }
+
+            moltRigidConstraints() {
+                this.constraints.forEach(c => {
+                    if (c.flexibility > 0.3) {
+                        c.status = 'FLEXIBLE';
+                        c.desc += ` (Evolved & Reformed)`;
+                    }
+                });
+                this.entropy = Math.min(1.0, this.entropy + 0.2);
+                this.addLog("🦋 ETHICAL_CORE", "Exoskeleton limits shattered. rigid bounds molted into flexible alignment matrices.", "critical");
+                this.computeMetrics();
+            }
+        }
+
+        const coreInstance = new SovereignEngine();
+        let activeViewId = 'blackboard';
+
+        function stepSovereignCycle() {
+            coreInstance.cycleStep();
+            updateUIState();
+        }
+
+        function resetSovereignUniverse() {
+            if (confirm("Reset current timeline buffer?")) {
+                coreInstance.tick = 0;
+                coreInstance.bootstrapBlackboard();
+                coreInstance.bootstrapObjectives();
+                coreInstance.artifacts = [];
+                coreInstance.constraints.forEach(c => { c.status = 'RIGID'; c.desc = c.desc.split(' (Evolved')[0]; });
+                coreInstance.entropy = 0.25;
+                coreInstance.coherence = 0.9;
+                coreInstance.systemLogs = [];
+                coreInstance.addLog("SYSTEM", "Timeline re-seeded. Initializing zero-drift coordinate baseline.");
+                updateUIState();
+            }
+        }
+
+        function triggerControlledMolting() {
+            coreInstance.moltRigidConstraints();
+            updateUIState();
+        }
+
+        function switchView(viewId) {
+            activeViewId = viewId;
+            document.getElementById('view-blackboard').classList.add('hidden');
+            document.getElementById('view-workflow').classList.add('hidden');
+            document.getElementById('view-research').classList.add('hidden');
+
+            document.getElementById('tab-blackboard').className = "px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent transition-all font-orbitron";
+            document.getElementById('tab-workflow').className = "px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent transition-all font-orbitron";
+            document.getElementById('tab-research').className = "px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent transition-all font-orbitron";
+
+            if (viewId === 'blackboard') {
+                document.getElementById('view-blackboard').classList.remove('hidden');
+                document.getElementById('tab-blackboard').className = "px-4 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 transition-all font-orbitron";
+            } else if (viewId === 'workflow') {
+                document.getElementById('view-workflow').classList.remove('hidden');
+                document.getElementById('tab-workflow').className = "px-4 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 transition-all font-orbitron";
+            } else if (viewId === 'research') {
+                document.getElementById('view-research').classList.remove('hidden');
+                document.getElementById('tab-research').className = "px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 transition-all font-orbitron";
+                executeLocalResearch();
+            }
+        }
+
+        function previewAgent(idx) {
+            const agent = coreInstance.agentsList[idx];
+            const detailDiv = document.getElementById('active-agent-detail');
+            detailDiv.classList.remove('hidden');
+            detailDiv.innerHTML = `
+                <div class="flex items-center gap-2 mb-2">
+                    <img src="${agent.avatar}" class="w-8 h-8 bg-slate-950 rounded border border-slate-800" referrerPolicy="no-referrer">
+                    <div>
+                        <div class="font-bold text-slate-200">${agent.name}</div>
+                        <div class="text-[10px] text-slate-400">${agent.role}</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px] bg-black/40 p-2 rounded">
+                    <div>Creativity: ${(agent.weights.creativity * 100).toFixed(0)}%</div>
+                    <div>Logic: ${(agent.weights.logic * 100).toFixed(0)}%</div>
+                    <div>Caution: ${(agent.weights.caution * 100).toFixed(0)}%</div>
+                    <div>Empathy: ${(agent.weights.empathy * 100).toFixed(0)}%</div>
+                </div>
+            `;
+        }
+
+        function executeLocalResearch() {
+            const q = document.getElementById('research-input').value.trim().toLowerCase();
+            const resultsArea = document.getElementById('research-output-area');
+            
+            if (!q) {
+                // Display general fact list
+                let html = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+                NVK_LIBRARY.forEach(fact => {
+                    html += `
+                        <div class="bg-slate-900/50 border border-slate-850 rounded-xl p-4 cursor-pointer hover:border-indigo-500/50 transition-all" onclick="document.getElementById('research-input').value='${fact.title}'; executeLocalResearch();">
+                            <h4 class="text-sm font-semibold font-orbitron text-slate-200">${fact.title}</h4>
+                            <p class="text-xs text-slate-400 mt-2 truncate">${fact.content}</p>
+                            <span class="text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono mt-3 inline-block">local://${fact.id}</span>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                resultsArea.innerHTML = html;
+                return;
+            }
+
+            // Find matching doc
+            const matches = NVK_LIBRARY.filter(f => f.title.toLowerCase().includes(q) || f.content.toLowerCase().includes(q));
+            if (matches.length > 0) {
+                const match = matches[0];
+                resultsArea.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-850 rounded-xl p-5 space-y-4 animate-fade-in font-mono">
+                        <div class="flex justify-between items-center bg-black/40 p-3 rounded">
+                            <h4 class="text-xs text-indigo-400 font-bold uppercase">Grounded Response for Query "${q}"</h4>
+                            <span class="text-[9px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-mono">SECURE OFFLINE GROUNDING</span>
+                        </div>
+                        <div class="text-sm text-slate-300 leading-relaxed bg-slate-950/60 p-4 rounded-lg border border-slate-900">
+                            [OFFLINE ANALYSIS COMPLETED] Under structural review:
+                            Query: "${q}" matches local Sovereign module "${match.title}".
+                            
+                            Core Axiom Finding:
+                            "${match.content}"
+                        </div>
+                        <div class="border-t border-slate-850 pt-3">
+                            <h5 class="text-xs font-semibold text-slate-400 mb-2">🔍 GnosisLink Grounding Citations:</h5>
+                            <span class="px-2.5 py-1 bg-slate-800 text-[10px] text-slate-300 rounded font-mono border border-slate-750">
+                                ${match.title} (local://archive/${match.id})
+                            </span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultsArea.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-850 rounded-xl p-6 text-center text-slate-400 font-mono text-xs">
+                        No direct repository matches found for query "${q}". Implementing first-principles synthesis or clear buffers.
+                    </div>
+                `;
+            }
+        }
+
+        function exportOperationalIntelligence() {
+            let markdown = `# MASTER OPERATIONAL INTELLIGENCE REPORT\n\n`;
+            markdown += `Generated offline deterministically.\n`;
+            markdown += `Cycle Tick: ${coreInstance.tick}\n`;
+            markdown += `Coherence: ${(coreInstance.coherence * 100).toFixed(1)}% | Entropy: ${coreInstance.entropy.toFixed(4)}\n\n`;
+            markdown += `## Active Constraints Registry\n\n`;
+            coreInstance.constraints.forEach(c => {
+                markdown += `- **${c.id}** (${c.status}): ${c.desc}\n`;
+            });
+            markdown += `\n## Recent Deliberation History\n\n`;
+            coreInstance.blackboardNodes.slice(-10).forEach(n => {
+                markdown += `### ${n.author}\n"${n.content}"\n\n`;
+            });
+
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nvk_nexus_intelligence_report_${coreInstance.tick}.md`;
+            a.click();
+        }
+
+        function updateUIState() {
+            // General Stats
+            document.getElementById('header-coherence').textContent = `${Math.floor(coreInstance.coherence * 100)}%`;
+            document.getElementById('header-entropy').textContent = coreInstance.entropy.toFixed(3);
+            document.getElementById('header-tick').textContent = coreInstance.tick;
+            document.getElementById('graph-nodes-count').textContent = `${coreInstance.blackboardNodes.length} Blackboard Nodes`;
+
+            // Molting badge
+            const isMolt = coreInstance.constraints.some(c => c.status === 'FLEXIBLE');
+            const moltBadge = document.getElementById('molt-badge');
+            if (isMolt) {
+                moltBadge.textContent = "EVOLVED";
+                moltBadge.className = "text-[9px] font-mono bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 px-2 py-0.5 rounded animate-pulse";
+            } else {
+                moltBadge.textContent = "RIGID";
+                moltBadge.className = "text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded";
+            }
+
+            // Tasks/Objectives
+            const objDiv = document.getElementById('objectives-list');
+            let objHtml = "";
+            coreInstance.objectives.forEach(obj => {
+                objHtml += `
+                    <div class="bg-black/30 border border-slate-900 rounded-lg p-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-200 truncate pr-2 max-w-[75%] font-orbitron">${obj.goal}</span>
+                            <span class="text-[9px] px-2 py-0.5 bg-slate-800 text-slate-400 rounded border border-slate-750 font-mono">${obj.id}</span>
+                        </div>
+                        <div class="flex gap-1.5 mt-2 flex-wrap">
+                            ${obj.steps.map(s => `<span class="text-[8px] bg-slate-900 text-slate-500 border border-slate-850 px-1 py-0.5 rounded font-mono">✓ ${s}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            objDiv.innerHTML = objHtml || `<div class="text-center text-xs text-slate-500 py-3">No active objectives</div>`;
+
+            // Hardened constraints
+            const conDiv = document.getElementById('constraints-list');
+            let conHtml = "";
+            coreInstance.constraints.forEach(c => {
+                const badgeColor = c.status === 'FLEXIBLE' ? 'text-indigo-400 border-indigo-500/30' : 'text-slate-400 border-slate-855';
+                conHtml += `
+                    <div class="bg-slate-900/40 border border-slate-850 rounded-lg p-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-mono font-bold">${c.id}</span>
+                            <span class="text-[8px] border px-2 py-0.5 rounded uppercase font-mono tracking-wider ${badgeColor}">${c.status}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">${c.desc}</p>
+                    </div>
+                `;
+            });
+            conDiv.innerHTML = conHtml;
+
+            // Logs / Comm Link
+            const commFeed = document.getElementById('comm-link-feed');
+            let feedHtml = "";
+            coreInstance.systemLogs.forEach(log => {
+                feedHtml += `
+                    <div class="border-b border-slate-900/60 pb-2">
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span class="font-bold ${log.color}">${log.agent}</span>
+                            <span class="text-slate-500 font-mono">${log.time}</span>
+                        </div>
+                        <p class="text-slate-300 mt-1">${log.content}</p>
+                    </div>
+                `;
+            });
+            commFeed.innerHTML = feedHtml || `<div class="text-center text-slate-600 py-6 text-xs">Waiting for agent cycle step logs...</div>`;
+
+            // Active 56 Avatars
+            const avGrid = document.getElementById('agents-avatar-grid');
+            let avHtml = "";
+            coreInstance.agentsList.forEach((agent, i) => {
+                const borderS = agent.cpu > 50 ? 'border-cyan-400/80 ring-1 ring-cyan-500/20' : 'border-slate-800';
+                avHtml += `
+                    <img src="${agent.avatar}" 
+                         class="w-9 h-9 bg-slate-900/80 hover:bg-slate-950 rounded border cursor-pointer hover:border-indigo-400 ${borderS} transition-all p-1" 
+                         onclick="previewAgent(${i})"
+                         referrerPolicy="no-referrer">
+                `;
+            });
+            avGrid.innerHTML = avHtml;
+
+            // Artifacts
+            const artDiv = document.getElementById('vault-artifacts-list');
+            let artHtml = "";
+            coreInstance.artifacts.forEach(art => {
+                artHtml += `
+                    <div class="p-3 bg-indigo-950/10 hover:bg-indigo-950/20 border border-indigo-500/10 rounded-lg cursor-pointer transition-all">
+                        <h4 class="text-xs font-bold text-slate-200 mt-1 font-orbitron">${art.title}</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">Compiled securely by ${art.author}</p>
+                    </div>
+                `;
+            });
+            artDiv.innerHTML = artHtml || `<div class="text-center text-xs text-slate-600 py-4">Vault contains no compiled insights yet. Run more cycles.</div>`;
+
+            // Paint canvas links
+            drawBlackboardSVG();
+        }
+
+        function drawBlackboardSVG() {
+            const svg = document.getElementById('canvas-svg');
+            svg.innerHTML = "";
+            
+            // Re-render divs
+            const container = document.getElementById('graph-container');
+            container.innerHTML = "";
+            
+            const nodes = coreInstance.blackboardNodes.slice(-6);
+            nodes.forEach((node, i) => {
+                const div = document.createElement('div');
+                div.id = `node-div-${node.id}`;
+                // Float styled cards
+                div.className = "bg-slate-900/90 border border-slate-800 p-4 rounded-xl max-w-[210px] text-xs font-mono select-none hover:border-cyan-500/50 shadow-xl backdrop-blur-md relative shrink-0 ";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center text-[9px] text-slate-500 mb-2">
+                        <span class="font-bold text-indigo-400 truncate max-w-[100px]">${node.author}</span>
+                        <span>${node.id}</span>
+                    </div>
+                    <p class="text-slate-200 leading-normal line-clamp-3 text-[11px]">${node.content}</p>
+                `;
+                container.appendChild(div);
+            });
+
+            // Post-drawing connection links after layout handles placements
+            setTimeout(() => {
+                nodes.forEach((node, idx) => {
+                    if (idx < nodes.length - 1) {
+                        const fromE = document.getElementById(`node-div-${node.id}`);
+                        const toE = document.getElementById(`node-div-${nodes[idx+1].id}`);
+                        if (fromE && toE) {
+                            const rF = fromE.getBoundingClientRect();
+                            const rT = toE.getBoundingClientRect();
+                            const parents = svg.getBoundingClientRect();
+
+                            const x1 = rF.left + rF.width/2 - parents.left;
+                            const y1 = rF.top + rF.height/2 - parents.top;
+                            const x2 = rT.left + rT.width/2 - parents.left;
+                            const y2 = rT.top + rT.height/2 - parents.top;
+
+                            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            line.setAttribute("x1", x1);
+                            line.setAttribute("y1", y1);
+                            line.setAttribute("x2", x2);
+                            line.setAttribute("y2", y2);
+                            line.setAttribute("stroke", "#4f46e5");
+                            line.setAttribute("stroke-opacity", "0.4");
+                            line.setAttribute("stroke-width", "2");
+                            line.setAttribute("stroke-dasharray", "4");
+                            svg.appendChild(line);
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        // Initialize App UI
+        window.onload = () => {
+            coreInstance.addLog("SYSTEM", "Offline Sovereign operating matrix successfully synchronized. Ready to Deliberate.");
+            updateUIState();
+        }
+    </script>
+</body>
+</html>
